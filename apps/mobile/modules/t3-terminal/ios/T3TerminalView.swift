@@ -144,9 +144,13 @@ private final class TerminalInputField: UITextField {
     markedTextRange == nil ? Self.hardwareKeyCommands : nil
   }
 
+  // UIKit stops repeating a held delete key once the field reports no text, but the
+  // terminal line usually extends past what this field holds.
+  override var hasText: Bool { true }
+
   override func deleteBackward() {
     // Backspace edits marked or committed field text first; the field diff sends that DEL.
-    if markedTextRange == nil, !hasText {
+    if markedTextRange == nil, text?.isEmpty ?? true {
       onDeleteBackward?()
     }
     super.deleteBackward()
